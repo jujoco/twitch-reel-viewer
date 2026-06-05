@@ -10,9 +10,7 @@
 	"include": [
 		"src",
 		"types",
-		"tests",
 		"_settings.js",
-		"_styles.js",
 	],
 	"exclude": ["node_modules"]
 }

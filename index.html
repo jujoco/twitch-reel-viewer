@@ -3,32 +3,19 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta author="jujoco" />
-		<meta
-			name="keywords"
-			content="twitch, chat, taskList, jujoco"
-		/>
-		<meta name="description" content="Twitch Stream reel viewer" />
-		<link
-			rel="icon"
-			type="image/png"
-			href="https://github.githubassets.com/favicons/favicon-dark.png"
-		/>
+		<meta name="author" content="jujoco" />
+		<meta name="description" content="Twitch Stream Reel Viewer — play an Instagram Reel cleanly in OBS" />
 		<link rel="stylesheet" type="text/css" href="./styles/index.css" />
-		<script src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js"></script>
+		<!-- Classic scripts (no modules) so double-clicking this file works. Order matters. -->
 		<script defer src="./_settings.js"></script>
-		<script defer src="./_styles.js"></script>
-		<script defer src="./dist/taskBot.iife.js"></script>
-		<title>Multi Task List</title>
+		<script defer src="./src/index.js"></script>
+		<title>Twitch Reel Viewer</title>
 	</head>
 
 	<body>
-		<main id="app">
-			<div class="header">
-				<div class="header-features">
-
-				</div>
-			</div>
+		<main id="stage">
+			<video id="reel" autoplay loop playsinline muted></video>
+			<div id="message" role="alert"></div>
 		</main>
 	</body>
 </html>

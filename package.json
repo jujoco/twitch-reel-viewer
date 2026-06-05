@@ -1,7 +1,7 @@
 {
 	"name": "twitch-reel-viewer",
 	"version": "0.1.0",
-	"description": "FILL_ME",
+	"description": "Play an Instagram Reel cleanly (no chrome, autoplay + loop) as an OBS browser source for your Twitch stream.",
 	"author": "Jujoco",
 	"license": "MIT",
 	"repository": {
@@ -11,27 +11,17 @@
 	"keywords": [
 		"twitch overlay",
 		"twitch",
-		"streamer"
+		"streamer",
+		"obs",
+		"instagram reel",
+		"reel viewer"
 	],
 	"engines": {
 		"node": ">=24.0.0"
 	},
 	"type": "module",
-	"main": "./src/index.js",
+	"main": "./index.html",
 	"scripts": {
-		"dev": "vite",
-		"build": "vite build",
-		"build:watch": "vite build --watch",
-		"test": "vitest",
-		"test:coverage": "vitest --coverage",
-		"release": "standard-version",
-		"release:minor": "standard-version --release-as minor"
-	},
-	"devDependencies": {
-		"@vitest/coverage-v8": "^4.1.8",
-		"jsdom": "^29.1.1",
-		"standard-version": "^9.5.0",
-		"vite": "^8.0.16",
-		"vitest": "^4.1.8"
+		"download": "node scripts/download-reel.js"
 	}
 }
