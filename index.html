@@ -17,5 +17,14 @@
 			<video id="reel" autoplay loop playsinline muted></video>
 			<div id="message" role="alert"></div>
 		</main>
+
+		<!-- Shown only in a browser tab when unmuted autoplay was blocked.
+		     Never appears in OBS, where audio plays automatically. -->
+		<div id="controls" hidden>
+			<button id="unmute" type="button" aria-label="Enable sound">
+				<span class="icon" aria-hidden="true">&#128266;</span>
+				<span class="label">Enable sound</span>
+			</button>
+		</div>
 	</body>
 </html>

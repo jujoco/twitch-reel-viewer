@@ -44,13 +44,16 @@ Then:
 > loop — and it never breaks when those sites change. See
 > [How it works](#how-it-works) below.
 
-### 3. Tell the viewer which file to play
+### 3. Tell the viewer which file(s) to play
 
-Open **`_settings.js`** in any text editor and set the file name:
+Open **`_settings.js`** in any text editor and list your file name(s):
 
 ```js
 const _settings = {
-  videoFile: "Dancing-birds.mp4", // the file you put in the "reels" folder
+  videoFiles: [                   // the file(s) you put in the "reels" folder
+    "Dancing-birds.mp4",
+    // "second-clip.mp4",         // add more lines to play several in a row
+  ],
   muted: false,                   // false = with sound, true = silent
   volume: 0.5,                    // loudness from 0 (silent) to 1 (full); 0.5 = 50%
   fit: "contain",                 // "contain" = whole video, "cover" = fill & crop
@@ -58,20 +61,54 @@ const _settings = {
 };
 ```
 
-The project ships with a default video, **`Dancing-birds.mp4`**, already set
-here — so it plays the moment you open `index.html`. Swap in your own video by
-dropping its file in `reels/` and changing `videoFile`.
+- **One file** → it plays on a loop forever.
+- **Several files** → they play in order, top to bottom, then start over from
+  the first — a continuous reel.
+
+The project ships with a default video, **`Dancing-birds.mp4`**, already listed
+here — so it plays the moment you open `index.html`.
+
+**Don't want to type file names?** Drop your videos in the `reels/` folder and
+run this once — it fills the list in for you from whatever's in the folder:
+
+```bash
+npm run reels
+```
+
+(A page opened from a file can't read a folder on its own, so this bakes the
+list into `_settings.js` ahead of time. Run it again whenever you add or remove
+videos, then refresh your OBS source.)
 
 ### 4. Add it to OBS
 
 In OBS: **Sources → ➕ → Browser**, then:
 
-- **Local file** (easiest): tick **Local file** and browse to `index.html`, **or**
+1. **Leave _"Local file"_ unchecked.**
+2. In the **URL** box, paste the full path to `index.html` **prefixed with
+   `file://`**, for example:
 
-Set the Width/Height to match your scene (). Done — the video loops cleanly.
+   ```
+   file:///Users/you/Downloads/twitch-reel-viewer/index.html
+   ```
 
-To change videos later, just swap the file / edit `videoFile` and the source
-updates (right‑click the source → **Refresh** if needed).
+   _How to get the path:_
+   - **macOS:** right‑click `index.html` in Finder, hold **⌥ Option**, choose
+     **Copy as Pathname**, then put `file://` in front of it.
+   - **Windows:** Shift‑right‑click `index.html` → **Copy as path**, then
+     replace the backslashes and prefix it, e.g.
+     `file:///C:/Users/you/Downloads/twitch-reel-viewer/index.html`.
+   - **Any OS:** drag `index.html` into a web browser, then copy the
+     `file://…` address from the address bar.
+
+3. Set the Width/Height to match your scene. Done — the video loops cleanly.
+
+> ⚠️ **Don't use OBS's "Local file" checkbox.** In that mode OBS loads the
+> video as a non‑seekable stream: it plays through once, then **freezes on the
+> last frame instead of looping** (and may show a load error after a minute).
+> The `file://` URL above gives the player the seekable access it needs to loop.
+
+To change videos later, swap the files / edit `videoFiles` (or re-run
+`npm run reels`), then right‑click the source → **Refresh**.
 
 ---
 
@@ -87,7 +124,8 @@ example:
 npm run download -- "https://www.instagram.com/reel/XXXXXXXXX/"
 ```
 
-It prints the saved file name; put that in `videoFile` (step 3 above).
+It saves the `.mp4` and **automatically adds it to your `videoFiles` list** — no
+editing needed. Just refresh your OBS source.
 
 **Requirements** (both are cross‑platform — macOS, Linux, and Windows):
 
@@ -110,7 +148,7 @@ if a download fails).
 
 | Setting           | What it does                                                             |
 | ----------------- | ----------------------------------------------------------------------- |
-| `videoFile`       | Name of the `.mp4` in the `reels` folder (e.g. `"my-reel.mp4"`).         |
+| `videoFiles`      | List of file names in the `reels` folder. One loops; several play in order, then repeat. Fill it automatically with `npm run reels`. |
 | `muted`           | `false` plays with sound; `true` plays silently.                        |
 | `volume`          | Loudness from `0` (silent) to `1` (full). Defaults to `0.5` (50%).      |
 | `fit`             | `"contain"` shows the whole video; `"cover"` fills the frame (may crop). |

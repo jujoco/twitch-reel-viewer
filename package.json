@@ -1,7 +1,7 @@
 {
 	"name": "twitch-reel-viewer",
 	"version": "0.1.0",
-	"description": "Play an Instagram Reel cleanly (no chrome, autoplay + loop) as an OBS browser source for your Twitch stream.",
+	"description": "Play an Video Reel cleanly as an OBS browser source for your Twitch stream.",
 	"author": "Jujoco",
 	"license": "MIT",
 	"repository": {
@@ -22,6 +22,7 @@
 	"type": "module",
 	"main": "./index.html",
 	"scripts": {
-		"download": "node scripts/download-reel.js"
+		"download": "node scripts/download-reel.js",
+		"reels": "node scripts/scan-reels.js"
 	}
 }

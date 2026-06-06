@@ -1,17 +1,5 @@
-// ===========================================================================
-//  Twitch Reel Viewer  —  optional Reel downloader
-// ---------------------------------------------------------------------------
-//  Saves an Instagram Reel as a clean .mp4 into the reels/ folder, using
-//  yt-dlp (which uses ffmpeg to merge the video + audio tracks).
-//
-//  Usage:
-//    npm run download -- "https://www.instagram.com/reel/XXXXXXXXX/"
-//    node scripts/download-reel.js "https://www.instagram.com/reel/XXXXXXXXX/"
-//
-//  Requires yt-dlp:  brew install yt-dlp   (or: pip install yt-dlp)
-// ===========================================================================
-
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -34,9 +22,10 @@ if (spawnSync("yt-dlp", ["--version"], { encoding: "utf8" }).error) {
 	process.exit(1);
 }
 
-// The reel's shortcode becomes the file name, e.g. .../reel/ABC123/ -> ABC123.mp4
-const match = url.match(/\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
-const code = match ? match[1] : null;
+const tag = (createHash("sha1").update(url).digest().readUInt32BE(0) % 100000)
+	.toString()
+	.padStart(5, "0");
+const baseName = `video-${tag}`;
 
 console.log("\nDownloading reel into reels/ …\n");
 
@@ -53,7 +42,7 @@ const result = spawnSync(
 		"mp4",
 		"--no-playlist",
 		"-o",
-		join(REELS, "%(id)s.%(ext)s"),
+		join(REELS, `${baseName}.%(ext)s`),
 		url,
 	],
 	{ stdio: "inherit" }
@@ -63,14 +52,23 @@ if (result.status !== 0) {
 	console.error(
 		"\nDownload failed. If the reel is private or age-gated, pass your browser" +
 			" cookies, e.g.:\n  yt-dlp --cookies-from-browser chrome -f \"bv*+ba/b\"" +
-			' --merge-output-format mp4 -o "reels/%(id)s.%(ext)s" "' +
+			' --merge-output-format mp4 -o "reels/' + baseName + '.%(ext)s" "' +
 			url +
 			'"\n'
 	);
 	process.exit(result.status ?? 1);
 }
 
-const fileName = code ? `${code}.mp4` : "<the file shown above>.mp4";
-console.log(
-	`\n✓ Saved reels/${fileName}\n  Now set this in _settings.js:\n      videoFile: "${fileName}"\n`
-);
+console.log(`\n✓ Saved reels/${baseName}.mp4`);
+
+// Refresh the playlist in _settings.js so the new file is picked up
+// automatically — no need to type its name anywhere.
+const scan = spawnSync("node", [join(ROOT, "scripts", "scan-reels.js")], {
+	stdio: "inherit",
+});
+if (scan.status !== 0) {
+	console.log(
+		`\n  Couldn't update the playlist automatically. Run it yourself with:` +
+			`\n      npm run reels\n`
+	);
+}
