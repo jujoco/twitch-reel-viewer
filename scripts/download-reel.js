@@ -7,9 +7,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const REELS = join(ROOT, "reels");
 
 const url = process.argv[2];
+const customName = process.argv[3]; // optional file name
+
 if (!url) {
 	console.error(
-		'\nUsage:\n  npm run download -- "https://www.instagram.com/reel/XXXX/"\n  node scripts/download-reel.js "https://www.instagram.com/reel/XXXX/"\n'
+		"\nUsage:\n" +
+			'  npm run download -- "<video-url>"\n' +
+			'  npm run download -- "<video-url>" "my-clip"   (optional file name)\n'
 	);
 	process.exit(1);
 }
@@ -22,10 +26,17 @@ if (spawnSync("yt-dlp", ["--version"], { encoding: "utf8" }).error) {
 	process.exit(1);
 }
 
-const tag = (createHash("sha1").update(url).digest().readUInt32BE(0) % 100000)
-	.toString()
-	.padStart(5, "0");
-const baseName = `video-${tag}`;
+let baseName = (customName || "")
+	.trim()
+	.replace(/^.*[\/\\]/, "") // drop any path, keep just the name
+	.replace(/\.(mp4|webm|mov|m4v|mkv|ogv|ogg)$/i, ""); // drop a video extension
+
+if (!baseName) {
+	const tag = (createHash("sha1").update(url).digest().readUInt32BE(0) % 100000)
+		.toString()
+		.padStart(5, "0");
+	baseName = `video-${tag}`;
+}
 
 console.log("\nDownloading reel into reels/ …\n");
 
@@ -59,16 +70,6 @@ if (result.status !== 0) {
 	process.exit(result.status ?? 1);
 }
 
-console.log(`\n✓ Saved reels/${baseName}.mp4`);
-
-// Refresh the playlist in _settings.js so the new file is picked up
-// automatically — no need to type its name anywhere.
-const scan = spawnSync("node", [join(ROOT, "scripts", "scan-reels.js")], {
-	stdio: "inherit",
-});
-if (scan.status !== 0) {
-	console.log(
-		`\n  Couldn't update the playlist automatically. Run it yourself with:` +
-			`\n      npm run reels\n`
-	);
-}
+console.log(
+	`\n✓ Saved reels/${baseName}.mp4\n  Add it to your playlist with:  npm run reels\n`
+);
